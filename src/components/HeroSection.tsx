@@ -1,6 +1,6 @@
-import { motion, AnimatePresence } from "framer-motion";
-import { ArrowDown, ChevronLeft, ChevronRight } from "lucide-react";
-import { useState, useEffect } from "react";
+import { motion, AnimatePresence, useReducedMotion } from "framer-motion";
+import { ChevronLeft, ChevronRight } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
 import project1 from "@/assets/p1.jpg";
 import project2 from "@/assets/p21.png";
 import project3 from "@/assets/p3.png";
@@ -69,162 +69,211 @@ const featuredProjects = [
   },
 ];
 
+const SLIDE_SECONDS = 6;
+
+const countryCount = new Set(
+  featuredProjects.map((p) => p.location.split(",").pop()!.trim()),
+).size;
+
 const HeroSection = () => {
   const [current, setCurrent] = useState(0);
+  const [paused, setPaused] = useState(false);
+  const reduceMotion = useReducedMotion();
+  const stripRef = useRef<HTMLDivElement>(null);
+  const thumbRefs = useRef<(HTMLButtonElement | null)[]>([]);
 
+  const total = featuredProjects.length;
+  const project = featuredProjects[current];
+
+  const step = (dir: number) =>
+    setCurrent((prev) => (prev + dir + total) % total);
+
+  // Keep the active thumbnail visible when the strip scrolls sideways (mobile).
   useEffect(() => {
-    const interval = setInterval(() => {
-      setCurrent((prev) => (prev + 1) % featuredProjects.length);
-    }, 5000);
-    return () => clearInterval(interval);
-  }, []);
-
-  const navigate = (dir: number) => {
-    setCurrent(
-      (prev) =>
-        (prev + dir + featuredProjects.length) % featuredProjects.length,
-    );
-  };
+    const strip = stripRef.current;
+    const thumb = thumbRefs.current[current];
+    if (!strip || !thumb) return;
+    const target =
+      thumb.offsetLeft - (strip.clientWidth - thumb.clientWidth) / 2;
+    strip.scrollTo({
+      left: target,
+      behavior: reduceMotion ? "auto" : "smooth",
+    });
+  }, [current, reduceMotion]);
 
   return (
-    <section className="relative bg-background">
-      {/* Top hero area */}
-      <div className="container mx-auto px-6 md:px-12 lg:px-20 pt-24 md:pt-32 pb-12 md:pb-16">
-        <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-8 md:gap-16">
-          {/* Left — Text + mobile headshot */}
-          <motion.div
-            initial={{ opacity: 0, y: 30 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.7 }}
-            className="flex-1 w-full">
-            <div className="flex items-start justify-between gap-4">
-              <h1 className="font-display text-5xl md:text-6xl lg:text-7xl font-bold text-foreground leading-[1.1] mb-6">
-                Hello, I'm <span className="text-gradient-gold">Rodrick!</span>
-              </h1>
+    <section
+      aria-roledescription="carousel"
+      aria-label="Featured projects"
+      className="relative isolate flex min-h-[100svh] flex-col overflow-hidden bg-black text-white"
+      onMouseEnter={() => setPaused(true)}
+      onMouseLeave={() => setPaused(false)}
+      onFocus={() => setPaused(true)}
+      onBlur={() => setPaused(false)}>
+      {/* Progress animation for the active slide */}
+      <style>{`@keyframes hero-progress { from { transform: scaleX(0); } to { transform: scaleX(1); } }`}</style>
 
-              {/* Mobile-only headshot (top-right, next to heading) */}
+      {/* Full-bleed project images, cross-faded */}
+      <div className="absolute inset-0 -z-10">
+        {featuredProjects.map((p, i) => (
+          <img
+            key={p.title}
+            src={p.src}
+            alt={i === current ? `${p.title}, ${p.location}` : ""}
+            aria-hidden={i !== current}
+            loading={i === 0 ? "eager" : "lazy"}
+            className={`absolute inset-0 h-full w-full object-cover transition-opacity duration-700 motion-reduce:transition-none ${
+              i === current ? "opacity-100" : "opacity-0"
+            }`}
+          />
+        ))}
+        {/* Scrims keep text legible on any photo */}
+        <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/30 to-black/50" />
+        <div className="absolute inset-0 bg-gradient-to-r from-black/60 via-transparent to-transparent" />
+      </div>
+
+      {/* Intro: who the work belongs to, kept small */}
+      <div className="container mx-auto flex items-start justify-between gap-6 px-6 pt-24 md:px-12 md:pt-28 lg:px-20">
+        <div className="flex items-center gap-3">
+          <img
+            src={headshot}
+            alt=""
+            className="h-11 w-11 rounded-full border border-white/40 bg-secondary object-cover"
+          />
+          <h1 className="leading-tight">
+            <span className="block font-display text-lg font-bold">
+              Rodrick
+            </span>
+            <span className="block text-sm text-white/70">
+              Civil &amp; structural engineer
+            </span>
+          </h1>
+        </div>
+        <p className="hidden max-w-[16rem] text-right text-sm leading-snug text-white/70 sm:block">
+          {total} featured projects across {countryCount} countries in East
+          Africa and the Middle East.
+        </p>
+      </div>
+
+      {/* Featured project */}
+      <div className="container mx-auto mt-auto px-6 pb-8 pt-16 md:px-12 lg:px-20">
+        <div className="flex flex-col justify-between gap-6 md:flex-row md:items-end">
+          <div className="min-h-[15rem] max-w-2xl md:min-h-[17rem]">
+            <AnimatePresence mode="wait">
               <motion.div
-                initial={{ opacity: 0, scale: 0.9 }}
-                animate={{ opacity: 1, scale: 1 }}
-                transition={{ duration: 0.7, delay: 0.2 }}
-                className="md:hidden shrink-0">
-                <div className="w-20 h-20 sm:w-24 sm:h-24 rounded-full border-4 border-accent/30 bg-secondary overflow-hidden shadow-lg">
-                  <img
-                    src={headshot}
-                    alt="Rodrick — Civil & Structural Engineer"
-                    className="w-full h-full object-cover"
-                  />
+                key={current}
+                initial={{ opacity: 0, y: reduceMotion ? 0 : 12 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: reduceMotion ? 0 : -8 }}
+                transition={{ duration: reduceMotion ? 0 : 0.35 }}>
+                <div className="mb-4 flex items-center gap-3">
+                  <span className="rounded-full bg-accent px-3 py-1 text-xs font-bold text-accent-foreground">
+                    {project.category}
+                  </span>
+                  <span className="text-sm text-white/80">
+                    {project.location}
+                  </span>
                 </div>
+                <h2 className="font-display text-4xl font-bold leading-[1.05] sm:text-5xl lg:text-7xl">
+                  {project.title}
+                </h2>
+                <p className="mt-4 line-clamp-4 max-w-xl text-sm leading-relaxed text-white/80 md:text-base">
+                  {project.description}
+                </p>
               </motion.div>
-            </div>
+            </AnimatePresence>
 
-            <p className="text-muted-foreground text-base md:text-lg max-w-lg leading-relaxed">
-              Engineering resilient infrastructure across East Africa and beyond
-              from the structural framework of multi-storey towers and
-              commercial developments to highway and pavement systems.
-            </p>
-
-            <div className="flex flex-wrap gap-3 mt-8">
-              <a
-                href="#contact"
-                className="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-accent text-accent-foreground font-semibold text-sm tracking-wide hover:shadow-elegant hover:-translate-y-0.5 transition-all">
-                Get in Touch
-              </a>
+            <div className="mt-6 flex flex-wrap gap-3">
               <a
                 href="#projects"
-                className="inline-flex items-center gap-2 px-6 py-3 rounded-full border border-border text-foreground font-semibold text-sm tracking-wide hover:bg-secondary hover:border-accent/40 transition-all">
-                View Projects
+                className="inline-flex items-center rounded-full bg-accent px-6 py-3 text-sm font-semibold text-accent-foreground transition-all hover:-translate-y-0.5 hover:shadow-elegant focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white">
+                See all projects
+              </a>
+              <a
+                href="#contact"
+                className="inline-flex items-center rounded-full border border-white/40 px-6 py-3 text-sm font-semibold transition-all hover:border-white hover:bg-white/10 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white">
+                Get in touch
               </a>
             </div>
-          </motion.div>
+          </div>
 
-          {/* headshot */}
-          <motion.div
-            initial={{ opacity: 0, scale: 0.9 }}
-            animate={{ opacity: 1, scale: 1 }}
-            transition={{ duration: 0.7, delay: 0.2 }}
-            className="hidden md:block shrink-0">
-            <div className="md:w-64 md:h-64 lg:w-72 lg:h-72 rounded-full border-4 border-accent/30 bg-secondary overflow-hidden shadow-lg">
-              <img
-                src={headshot}
-                alt="Rodrick — Civil & Structural Engineer"
-                className="w-full h-full object-cover"
-              />
-            </div>
-          </motion.div>
+          {/* Prev / next */}
+          <div className="hidden gap-2 md:flex">
+            <button
+              type="button"
+              onClick={() => step(-1)}
+              aria-label="Previous project"
+              className="flex h-11 w-11 items-center justify-center rounded-full border border-white/40 transition-colors hover:bg-white/10 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white">
+              <ChevronLeft className="h-5 w-5" />
+            </button>
+            <button
+              type="button"
+              onClick={() => step(1)}
+              aria-label="Next project"
+              className="flex h-11 w-11 items-center justify-center rounded-full border border-white/40 transition-colors hover:bg-white/10 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white">
+              <ChevronRight className="h-5 w-5" />
+            </button>
+          </div>
         </div>
       </div>
 
-      {/* Featured project slider */}
-      <div className="bg-accent py-12 md:py-16">
-        <div className="container mx-auto px-6 md:px-12 lg:px-20">
-          <div className="flex flex-col md:flex-row items-center gap-8 md:gap-12">
-            {/* Project image */}
-            <div className="relative w-full md:w-[45%] shrink-0">
-              <div className="relative rounded-2xl overflow-hidden shadow-elegant bg-card aspect-[4/3]">
-                <AnimatePresence mode="wait">
-                  <motion.img
-                    key={current}
-                    src={featuredProjects[current].src}
-                    alt={featuredProjects[current].title}
-                    className="w-full h-full object-cover"
-                    initial={{ opacity: 0 }}
-                    animate={{ opacity: 1 }}
-                    exit={{ opacity: 0 }}
-                    transition={{ duration: 0.5 }}
-                  />
-                </AnimatePresence>
-                <span className="absolute top-3 left-3 px-3 py-1 text-xs font-bold bg-accent-foreground text-accent rounded-full shadow">
-                  {featuredProjects[current].category}
-                </span>
-              </div>
-            </div>
-
-            {/* Project details */}
-            <div className="flex-1">
-              <AnimatePresence mode="wait">
-                <motion.div
-                  key={current}
-                  initial={{ opacity: 0, x: 20 }}
-                  animate={{ opacity: 1, x: 0 }}
-                  exit={{ opacity: 0, x: -20 }}
-                  transition={{ duration: 0.4 }}>
-                  <p className="text-accent-foreground/60 text-sm font-medium mb-2">
-                    {featuredProjects[current].location}
-                  </p>
-                  <h3 className="font-display text-3xl md:text-4xl font-bold text-accent-foreground mb-3">
-                    {featuredProjects[current].title}
-                  </h3>
-                  <p className="text-accent-foreground/70 text-sm md:text-base leading-relaxed">
-                    {featuredProjects[current].description}
-                  </p>
-                </motion.div>
-              </AnimatePresence>
-
-              {/* Navigation */}
-              <div className="flex items-center gap-4 mt-6">
-                <div className="flex gap-2">
-                  {featuredProjects.map((_, i) => (
-                    <button
-                      key={i}
-                      onClick={() => setCurrent(i)}
-                      className={`h-2 rounded-full transition-all duration-300 ${
-                        i === current
-                          ? "w-6 bg-accent-foreground"
-                          : "w-2 bg-accent-foreground/30"
-                      }`}
-                      aria-label={`View project ${i + 1}`}
+      {/* Project index: every project stays one tap away */}
+      <div className="border-t border-white/15 bg-black/40 backdrop-blur-sm">
+        <div className="container mx-auto px-6 py-4 md:px-12 lg:px-20">
+          <div
+            ref={stripRef}
+            className="flex snap-x gap-3 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+            {featuredProjects.map((p, i) => {
+              const active = i === current;
+              return (
+                <button
+                  key={p.title}
+                  ref={(el) => {
+                    thumbRefs.current[i] = el;
+                  }}
+                  type="button"
+                  onClick={() => setCurrent(i)}
+                  aria-label={`Show ${p.title}`}
+                  aria-current={active}
+                  className={`group w-28 shrink-0 snap-start text-left transition-opacity focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white sm:w-36 lg:w-0 lg:flex-1 ${
+                    active ? "opacity-100" : "opacity-60 hover:opacity-100"
+                  }`}>
+                  <div className="aspect-[16/10] overflow-hidden rounded-md bg-secondary">
+                    <img
+                      src={p.src}
+                      alt=""
+                      loading="lazy"
+                      className="h-full w-full object-cover"
                     />
-                  ))}
-                </div>
-              </div>
-
-              <a
-                href="#projects"
-                className="inline-flex items-center gap-2 mt-8 px-6 py-3 rounded-full bg-accent-foreground text-accent font-semibold text-sm tracking-wide hover:shadow-elegant hover:-translate-y-0.5 transition-all">
-                Learn More
-              </a>
-            </div>
+                  </div>
+                  {/* Timer track */}
+                  <div className="relative mt-2 h-0.5 overflow-hidden rounded-full bg-white/25">
+                    {active && (
+                      <span
+                        key={current}
+                        className="absolute inset-0 origin-left bg-accent"
+                        style={
+                          reduceMotion
+                            ? undefined
+                            : {
+                                animation: `hero-progress ${SLIDE_SECONDS}s linear forwards`,
+                                animationPlayState: paused
+                                  ? "paused"
+                                  : "running",
+                              }
+                        }
+                        onAnimationEnd={
+                          reduceMotion ? undefined : () => step(1)
+                        }
+                      />
+                    )}
+                  </div>
+                  <p className="mt-1.5 truncate text-xs font-medium text-white/90">
+                    {p.title}
+                  </p>
+                </button>
+              );
+            })}
           </div>
         </div>
       </div>

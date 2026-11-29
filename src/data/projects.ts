@@ -1,3 +1,9 @@
+import apartmentTower1 from "@/assets/kigali-apartment-tower-1.jpg";
+import apartmentTower2 from "@/assets/kigali-apartment-tower-2.jpg";
+import officeTowers1 from "@/assets/kigali-office-towers-1.jpg";
+import officeTowers2 from "@/assets/kigali-office-towers-2.jpg";
+import officeTowers3 from "@/assets/kigali-office-towers-3.jpg";
+import officeTowers4 from "@/assets/kigali-office-towers-4.jpg";
 import project1 from "@/assets/p1.jpg";
 import project11 from "@/assets/p11.png";
 import project12 from "@/assets/p12.png";
@@ -54,6 +60,87 @@ export type Project = {
 };
 
 export const projects: Project[] = [
+  // Newest first. Source: DSA Architects International concept packages,
+  // September 2026 (projects 26-248 and 26-222).
+  // REVIEW before publishing: client, role, teamSize, scope and
+  // structuralSystems are drafted from the architectural decks and must be
+  // edited to match the work actually done.
+  {
+    slug: "kigali-apartment-tower",
+    images: [apartmentTower1, apartmentTower2],
+    title: "Kigali Apartment Tower",
+    category: "Residential",
+    location: "Kigali, Rwanda",
+    year: "2026",
+    startDate: "September 2026",
+    completionDate: "Ongoing — concept stage",
+    status: "Ongoing",
+    client: "DSA Architects International",
+    role: "Structural & Civil Engineer",
+    duration: "Ongoing",
+    teamSize: "TBC",
+    description:
+      "24-storey residential tower with 120 one- and two-bedroom apartments above a five-level parking podium, a ground-floor reception, restaurant and retail, and a pool terrace with gym, kids' club and coworking space.",
+    overview:
+      "A 24-storey residential tower on a compact site off KN 67 St in central Kigali, beside the new office and commercial towers and the Ubumwe Grande Hotel. Five levels of structured parking, reached by a 1:9 ramp, sit beneath a podium deck holding a pool terrace, fitness centre, family and kids' clubs and coworking space. Each typical floor arranges three two-bedroom and two one-bedroom apartments around a central lift core, and a terrace links the podium to the neighbouring office towers.",
+    scope: [
+      "Structural framing for a 24-storey residential tower",
+      "Five-level structured parking podium with 1:9 ramps",
+      "Podium deck supporting a pool, terrace and landscaping",
+      "Ground-floor reception, restaurant and retail structure",
+      "Terrace and bridge link to the adjacent office towers",
+    ],
+    structuralSystems: [
+      "Central Lift & Stair Core",
+      "Parking Podium",
+      "Podium Pool Deck",
+    ],
+    metrics: "24 Levels · 120 Apartments · 5-Level Parking",
+    keyMetrics: [
+      { label: "Apartment Levels", value: "24" },
+      { label: "Apartments", value: "120" },
+      { label: "Parking Levels", value: "5" },
+      { label: "Typical Floor", value: "3 × 2-Bed, 2 × 1-Bed" },
+    ],
+  },
+  {
+    slug: "kigali-office-towers",
+    images: [officeTowers1, officeTowers2, officeTowers3, officeTowers4],
+    title: "Kigali Office Towers",
+    category: "Commercial",
+    location: "Kigali, Rwanda",
+    year: "2026",
+    startDate: "September 2026",
+    completionDate: "Ongoing — concept stage",
+    status: "Ongoing",
+    client: "DSA Architects International",
+    role: "Structural & Civil Engineer",
+    duration: "Ongoing",
+    teamSize: "TBC",
+    description:
+      "Twin office towers rising to 32 levels over four basements, with a retail ground floor, structured parking, a landscaped podium, a sky restaurant and a bridge link to the adjacent commercial towers.",
+    overview:
+      "Twin office towers on a sloping corner site at the junction of KN 3 Ave and KN 30 St in central Kigali, close to City Hall and the Ubumwe Grande Hotel. Four basement levels, a retail ground floor, two levels of structured parking and a landscaped podium carry 26 office floors. The taller tower is crowned by a sky restaurant, and an overhead bridge connects the podium to the existing commercial towers across the street. Two facade options are being developed alongside the floor plans.",
+    scope: [
+      "Structural framing for two office towers, up to 32 levels (+120 m)",
+      "Four-level basement structure with plant and parking",
+      "Structured parking and landscaped podium decks",
+      "Sky restaurant level at the top of the taller tower",
+      "Overhead bridge connection to the adjacent commercial towers",
+    ],
+    structuralSystems: [
+      "8.4 m Column Grid",
+      "Central Lift & Stair Cores",
+      "Four-Level Basement",
+    ],
+    metrics: "Up to 32 Levels · 4 Basements · 26 Office Floors",
+    keyMetrics: [
+      { label: "Tallest Tower", value: "32 Levels (+120 m)" },
+      { label: "Basements", value: "4 Levels" },
+      { label: "Office Floors", value: "26" },
+      { label: "Programme", value: "Office, Retail, Restaurant" },
+    ],
+  },
   {
     slug: "promenade-mall-mombasa",
     images: [project1, project11, project12, project16],
