@@ -8,9 +8,27 @@ import project4 from "@/assets/p4.png";
 import project5 from "@/assets/p5.png";
 import project6 from "@/assets/p6.png";
 import project7 from "@/assets/p7.png";
+import officeTowers from "@/assets/kigali-office-towers-1.jpg";
+import apartmentTower from "@/assets/kigali-apartment-tower-1.jpg";
 import headshot from "@/assets/headshot.png";
 
 const featuredProjects = [
+  {
+    src: apartmentTower,
+    title: "Kigali Apartment Tower",
+    location: "Kigali, Rwanda",
+    category: "Residential",
+    description:
+      "24-storey residential tower with 120 apartments above a five-level parking podium, a ground-floor reception, restaurant and retail, and a pool terrace with gym and coworking space.",
+  },
+  {
+    src: officeTowers,
+    title: "Kigali Office Towers",
+    location: "Kigali, Rwanda",
+    category: "Commercial",
+    description:
+      "Twin office towers rising to 32 levels over four basements, with a retail ground floor, structured parking, a landscaped podium, a sky restaurant and a bridge link to the adjacent commercial towers.",
+  },
   {
     src: project1,
     title: "Promenade Mall",
